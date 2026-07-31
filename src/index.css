@@ -1,0 +1,173 @@
+:root{
+  --night:#141019;        /* 밤: 고구마 껍질에서 가져온 어두운 자주빛 검정 */
+  --night-soft:#1d1725;
+  --flesh:#eec27a;        /* 속살: 군고구마 단면의 금빛 */
+  --skin:#8a5570;         /* 껍질: 붉은 보라 */
+  --ash:#a397ad;          /* 재: 캡션용 회보라 */
+  --paper:#f3ede2;
+  --dur-fade:1.2s;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:var(--night);
+  color:var(--paper);
+  font-family:"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.app{position:fixed;inset:0}
+.app.hide-cursor{cursor:none}
+
+/* ---------- 장면 공통 ---------- */
+.scene{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;
+  transition:opacity var(--dur-fade) ease, visibility 0s linear var(--dur-fade);
+}
+.scene.active{
+  opacity:1;visibility:visible;
+  transition:opacity var(--dur-fade) ease;
+}
+
+/* ---------- 0. 인트로 ---------- */
+.intro{flex-direction:column;gap:34px;text-align:center}
+.intro-emoji{
+  font-size:clamp(44px,5vw,78px);
+  opacity:0;transform:translateY(18px);
+}
+.active .intro-emoji{
+  animation:rise 1.6s ease .2s forwards, bob 4.5s ease-in-out 1.8s infinite;
+}
+@keyframes bob{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-9px)}
+}
+.intro-title{
+  font-size:clamp(72px,10vw,168px);
+  font-weight:200;
+  letter-spacing:.42em;
+  margin-right:-.42em; /* 마지막 자간 보정 */
+}
+.intro-title .ch{
+  display:inline-block;opacity:0;transform:translateY(18px);
+}
+.active .intro-title .ch{
+  animation:rise 1.6s ease forwards;
+}
+.active .intro-title .ch:nth-child(1){animation-delay:.5s}
+.active .intro-title .ch:nth-child(2){animation-delay:1.0s}
+.active .intro-title .ch:nth-child(3){animation-delay:1.5s}
+.active .intro-title .ch:nth-child(4){animation-delay:2.0s}
+.intro-sub{
+  font-size:clamp(16px,1.4vw,23px);
+  font-weight:300;letter-spacing:.35em;margin-right:-.35em;
+  color:var(--ash);opacity:0;
+}
+.active .intro-sub{animation:rise 1.6s ease 3.2s forwards}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+
+.hint{
+  position:fixed;left:0;right:0;bottom:26px;
+  text-align:center;font-size:14px;letter-spacing:.18em;
+  color:var(--ash);opacity:0;
+}
+.active .hint{animation:hint-in 1.4s ease 4.2s forwards}
+@keyframes hint-in{to{opacity:.55}}
+
+/* ---------- 1. 사진의 벽 ---------- */
+.wall{flex-direction:column;overflow:hidden}
+.wall-rows{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;justify-content:center;gap:14px;
+  filter:brightness(.62) saturate(.9);
+}
+.row{display:flex;gap:14px;width:max-content}
+.row-a{animation:slide-l 60s linear infinite}
+.row-b{animation:slide-r 78s linear infinite}
+.row-c{animation:slide-l 52s linear infinite}
+.row-d{animation:slide-r 70s linear infinite}
+.app.paused .row{animation-play-state:paused}
+@keyframes slide-l{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes slide-r{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.tile{
+  width:260px;height:170px;border-radius:6px;flex:none;
+  display:flex;align-items:flex-end;justify-content:flex-end;
+  padding:10px;font-size:13px;letter-spacing:.1em;color:rgba(255,255,255,.35);
+}
+.wall-line{
+  position:relative;z-index:2;text-align:center;
+  text-shadow:0 1px 6px rgba(20,16,25,.95), 0 2px 30px rgba(20,16,25,.9);
+}
+.wall-line strong{
+  display:block;font-size:clamp(34px,3.8vw,62px);font-weight:300;letter-spacing:.2em;margin-right:-.2em;
+}
+.wall-line span{
+  display:block;margin-top:16px;font-size:clamp(15px,1.3vw,21px);
+  font-weight:400;letter-spacing:.28em;margin-right:-.28em;color:var(--paper);
+}
+.wall-line{opacity:0;transform:translateY(10px);transition:opacity 1.8s ease .8s,transform 1.8s ease .8s}
+.active .wall-line{opacity:1;transform:none}
+
+/* ---------- 2~7. 순간들 ---------- */
+.moment{flex-direction:column;gap:0}
+.moment-photo{
+  width:min(78vw,1250px);height:min(68vh,720px);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,.28);font-size:16px;letter-spacing:.2em;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);
+  opacity:0;transform:scale(1.03);
+  transition:opacity 1.6s ease .3s,transform 6s ease .3s;
+}
+.active .moment-photo{opacity:1;transform:scale(1)}
+/* 실제 사진: 세로 사진도 잘리지 않게 원본 비율 유지 */
+img.moment-photo{width:auto;max-width:min(78vw,1250px);object-fit:cover}
+.moment-caption{
+  margin-top:38px;text-align:center;
+  opacity:0;transform:translateY(10px);
+  transition:opacity 1.4s ease 1.2s,transform 1.4s ease 1.2s;
+}
+.active .moment-caption{opacity:1;transform:none}
+.moment-caption em{
+  display:block;font-style:normal;font-size:14px;letter-spacing:.3em;margin-right:-.3em;
+  color:var(--skin);margin-bottom:12px;
+}
+.moment-caption p{
+  font-size:clamp(21px,2vw,30px);font-weight:300;letter-spacing:.06em;
+}
+
+/* ---------- 8. 엔딩 모자이크 ---------- */
+.ending{flex-direction:column}
+#mosaic{position:absolute;inset:0;width:100%;height:100%}
+.ending-line{
+  position:relative;z-index:2;margin-top:46vh;text-align:center;
+  font-size:clamp(19px,1.8vw,28px);font-weight:300;
+  letter-spacing:.22em;margin-right:-.22em;color:var(--paper);
+  opacity:0;transition:opacity 2.4s ease;
+}
+.ending-line.show{opacity:.95}
+.ending-line small{
+  display:block;margin-top:14px;
+  font-size:clamp(18px,1.6vw,25px);letter-spacing:.3em;color:var(--ash);
+}
+
+/* ---------- 진행 표시 / 일시정지 ---------- */
+.dots{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:5;opacity:.5;
+}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--ash);opacity:.35;transition:.4s}
+.dots i.on{opacity:1;background:var(--flesh)}
+.pause-badge{
+  position:fixed;top:24px;right:28px;z-index:5;
+  font-size:14px;letter-spacing:.25em;color:var(--flesh);
+  opacity:0;transition:opacity .4s;
+}
+.app.paused .pause-badge{opacity:.85}
+
+@media (prefers-reduced-motion:reduce){
+  .row{animation:none}
+  *{transition-duration:.01s !important;animation-duration:.01s !important}
+}
